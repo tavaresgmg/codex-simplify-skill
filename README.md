@@ -1,88 +1,48 @@
-# $simplify — Code Simplifier Skill for OpenAI Codex
+# Simplify
 
-A lean skill that gives Codex a **structured refactoring process** — not a knowledge dump, but guardrails that keep a smart model honest.
+A Codex skill for reviewing and refactoring existing code. Run an audit to get findings, or ask for small edits that preserve current behavior.
 
-## Philosophy
+[Install](#install) · [Examples](#examples) · [Skill definition](SKILL.md) · [License](LICENSE)
 
-Modern LLMs already know what cyclomatic complexity is, how to extract guard clauses, and what constitutes a code smell. Teaching them refactoring theory is like teaching a fish to swim. What they *don't* have is:
+![Illustrative TypeScript diff replacing a Boolean branch with the same comparison](docs/images/overview.webp)
 
-- A **structured process** (7 phases from scope detection to impact report)
-- **Guardrails** that prevent rationalized bad changes (anti-rationalization checklist)
-- **Decision gates** that know when to auto-apply vs. ask the user
-- **Parallelism awareness** (when to spawn agents vs. go sequential)
+## Install
 
-This skill provides process, not knowledge. **145 lines, 2 files.**
+Clone this repository into your local skills directory and start a new Codex session.
 
-## Quick start
-
-```bash
-# Clone into your Codex skills directory
+```sh
 git clone https://github.com/tavaresgmg/codex-simplify-skill.git ~/.codex/skills/simplify
 ```
 
-Enable skills in `~/.codex/config.toml`:
+## Examples
 
-```toml
-[features]
-skills = true
-multi_agent = true  # optional, enables parallel analysis
-```
+| Request | Scope |
+| --- | --- |
+| `$simplify` | Review the current diff and apply safe refactors. |
+| `$simplify src/booking.ts` | Limit changes to a single file. |
+| `$simplify audit src/api/ without editing` | Report findings and leave the files untouched. |
 
-### Use
+In the example above, the original function returns a Boolean on both branches. Returning the comparison directly preserves the result, including when the number of bookings equals the limit. The illustration uses a fictitious file.
 
-```
-$simplify                          # Recent changes (git diff)
-$simplify src/auth/                # Specific directory
-$simplify src/utils/format.ts      # Specific file
-```
-
-Natural language also works:
-
-```
-Simplify the entire repository
-Audit src/api/ — find problems but don't fix anything
-```
-
-## Modes
-
-| Mode | Trigger | Behavior |
-|------|---------|----------|
-| **Refactor** (default) | `$simplify`, "simplify", "refactor", "clean up" | Find problems AND fix them |
-| **Audit** | "find problems", "audit", "scan", "what's wrong with" | Report only — zero edits |
-
-## 7-Phase Process
+## How it works
 
 1. **Scope** — detect target files (user-specified, directory, repo, or git diff)
 2. **Context** — batch-read project standards, target files, and dependencies
 3. **Analysis** — structural complexity, code smells, convention consistency
 4. **Plan** — confidence scoring (0-100) with decision gates
 5. **Refactoring** — atomic edits in priority order with stop-loss on failures
-6. **Verification** — mandatory lint + typecheck + tests gate
+6. **Verification** — run lint, type checks and tests
 7. **Report** — structured summary with metrics and flagged future items
 
-## The 5 Iron Laws
+## Project files
 
-1. **FUNCTIONALITY IS SACRED** — Zero behavior changes
-2. **CLARITY OVER BREVITY** — Explicit beats clever
-3. **CONSISTENCY OVER PERFECTION** — Follow project patterns, migrate all or none
-4. **ATOMIC CHANGES** — One concern per edit
-5. **EVIDENCE OVER OPINION** — Every change needs concrete justification
-
-## Skill structure
-
-```
-simplify/
-├── SKILL.md              # Process + guardrails (145 lines)
-└── agents/
-    └── openai.yaml       # UI metadata for Codex app (7 lines)
-```
+- [SKILL.md](SKILL.md) defines scope, confidence thresholds and verification steps.
+- [agents/openai.yaml](agents/openai.yaml) provides the display name and user-facing prompt.
 
 ## Requirements
 
-- [OpenAI Codex CLI](https://github.com/openai/codex) with `skills = true`
-- Git (for scope detection)
-- Optional: `multi_agent = true` for parallel analysis
+Use Git and a Codex environment with skills enabled. Parallel analysis is optional.
 
 ## License
 
-MIT
+[MIT](LICENSE)
